@@ -12,6 +12,7 @@ dependencies = [
     "h5py>=3.16.0",
     "hyperspy>=2.4.0",
     "igor2>=0.5.13",
+    "jws2txt==1.0.2",
     "matplotlib>=3.10.8",
     "mfid>=1.0.0",
     "nano-crucible>=4.0.1,<5",

@@ -1,5 +1,6 @@
 # packages
 import logging
+import os
 import requests
 from .constants import sql_import_attr, sql_export_attr
 import orjson
@@ -161,6 +162,7 @@ def parse(dataset_to_process, dsid, ingestion_class=None, cleanup=True, file_nam
             samples=ig.samples,
             children=ig.children,
             thumbnails=ig.thumbnails,
+            extra_files=list(ig.extra_files),
         )
 
     if cleanup:
@@ -358,6 +360,21 @@ def push_packet(packet, include_file=False, skip_child_ingestion=False):
                                                            overwrite = False)
 
     logger.info("Scientific metadata update complete")
+
+    # derived files for the dataset itself; an existing file of the same name (such as one
+    # the uploader supplied) is left alone
+    if packet.extra_files:
+        present = {f.get('filename') for f in get_client().datasets.list_files(packet.unique_id)}
+        for path in packet.extra_files:
+            name = os.path.basename(path)
+            if name in present:
+                logger.info(f"{name} already in {packet.unique_id}; not uploading the derived copy")
+                continue
+            try:
+                push_file(packet.unique_id, path, packet.ingestion_class)
+                present.add(name)
+            except Exception as err:
+                logger.error(f"Failed to add derived file {name} to {packet.unique_id}: {err}")
 
     # add file
     if include_file and packet.file_to_upload is None:

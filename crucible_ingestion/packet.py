@@ -16,6 +16,7 @@ class IngestionPacket:
     samples: list = field(default_factory=list)
     children: list = field(default_factory=list)
     thumbnails: list = field(default_factory=list)
+    extra_files: list = field(default_factory=list)
 
     def to_dict(self):
         return asdict(self)
