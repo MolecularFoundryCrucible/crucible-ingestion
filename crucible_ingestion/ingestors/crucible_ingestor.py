@@ -42,6 +42,10 @@ class CrucibleDatasetIngestor(Dataset):
     thumbnails: list = []
     samples: list = []
     children: list = []
+    # Local paths of derived files to attach to this dataset itself (not to a child), e.g.
+    # a text export of a binary file. push_packet uploads each without requesting
+    # ingestion, and skips any whose file name the dataset already has.
+    extra_files: list = []
     file_name: Optional[str] = None
 
     @property
