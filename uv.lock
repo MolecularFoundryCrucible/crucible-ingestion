@@ -538,7 +538,7 @@ toml = [
 
 [[package]]
 name = "crucible-ingestion"
-version = "0.3.11"
+version = "0.3.12"
 source = { editable = "." }
 dependencies = [
     { name = "aicspylibczi" },
