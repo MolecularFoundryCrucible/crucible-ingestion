@@ -285,6 +285,18 @@ def test_uploader_recorded_partner_name_wins(client_for, tmp_path):
 
 
 @requires_cd
+def test_uploader_pair_label_names_child_and_thumbnail(client_for):
+    record = {"scientific_metadata": {"pair_label": "CD-washed_1", "front_file": "front-1.jws",
+                                      "back_file": "back-1.jws"}}
+    client_for(PAIR_DIR, ["front-1.jws", "back-1.jws"], record)
+    packet = parse_cd(PAIR_DIR, "front-1.jws")
+    assert [t["caption"] for t in packet.thumbnails] == ["CD-washed_1: CD gen/LDLB, g-factor, absorbance"]
+    (child,) = packet.children
+    assert child["dataset"]["dataset_name"] == "CD-washed_1 CD pair"
+    assert Path(child["files_to_upload"][0]).name == "CD-washed_1_cd_pair.csv"
+
+
+@requires_cd
 def test_single_side(client_for):
     files = client_for(PAIR_DIR, ["front-2.jws"])
     packet = parse_cd(PAIR_DIR, "front-2.jws")

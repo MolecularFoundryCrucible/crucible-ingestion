@@ -380,18 +380,26 @@ class JascoCdIngestor(CrucibleDatasetIngestor):
             self._files_cache = files
         return files
 
+    def _uploader_metadata(self) -> dict:
+        """The dataset record's scientific metadata as the uploader wrote it (read once)."""
+        md = getattr(self, "_uploader_md", None)
+        if md is None:
+            try:
+                ds = get_client().datasets.get(self.unique_id, include_metadata=True) or {}
+            except Exception as err:
+                logger.info(f"Could not read the record of {self.unique_id}: {err}")
+                ds = {}
+            md = ds.get("scientific_metadata") or {}
+            if isinstance(md, dict) and isinstance(md.get("scientific_metadata"), dict):
+                md = md["scientific_metadata"]
+            md = md if isinstance(md, dict) else {}
+            self._uploader_md = md
+        return md
+
     def _recorded_partner_name(self) -> str | None:
         """The partner's name as the uploader recorded it (front_file / back_file)."""
-        try:
-            ds = get_client().datasets.get(self.unique_id, include_metadata=True) or {}
-        except Exception as err:
-            logger.info(f"Could not read the record of {self.unique_id}: {err}")
-            return None
-        md = ds.get("scientific_metadata") or {}
-        if isinstance(md, dict) and isinstance(md.get("scientific_metadata"), dict):
-            md = md["scientific_metadata"]
         other = "back" if self._side == "front" else "front"
-        value = md.get(f"{other}_file") if isinstance(md, dict) else None
+        value = self._uploader_metadata().get(f"{other}_file")
         return Path(value).name if isinstance(value, str) and value else None
 
     def _partner(self) -> CdSpectrum | None:
@@ -441,6 +449,10 @@ class JascoCdIngestor(CrucibleDatasetIngestor):
 
     @property
     def _label(self) -> str:
+        """The uploader's pair_label (e.g. "CD-washed_1"), else front/back-N from the name."""
+        label = self._uploader_metadata().get("pair_label")
+        if isinstance(label, str) and label.strip():
+            return label.strip()
         parsed = side_of(self.match_name)
         return f"front/back-{parsed[1]}" if parsed else Path(self.match_name).stem
 
@@ -533,7 +545,7 @@ class JascoCdIngestor(CrucibleDatasetIngestor):
             return
         os.makedirs(TMP_DIR, exist_ok=True)
         out_dir = tempfile.mkdtemp(dir=TMP_DIR, prefix="jasco_cd_")
-        stem = self._label.replace("/", "_")
+        stem = re.sub(r"[^A-Za-z0-9._-]+", "_", self._label).strip("_") or "pair"
         csv_path = pair.to_csv(os.path.join(out_dir, f"{stem}_cd_pair.csv"))
         child_ds = Dataset(
             dataset_name=self.child_dataset_name(),
