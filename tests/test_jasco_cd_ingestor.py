@@ -297,6 +297,20 @@ def test_uploader_pair_label_names_child_and_thumbnail(client_for):
 
 
 @requires_cd
+def test_file_time_replaces_the_api_default_timestamp(client_for):
+    record = {k: None for k in ("dataset_name", "public", "owner_orcid", "project_id",
+                                "measurement", "session_name", "instrument_name", "instrument_id",
+                                "instrument_mfid", "data_type", "timestamp", "data_format", "size",
+                                "unique_id", "ingestion_class", "ingestion_githash")}
+    record.update(dataset_name="CD_1_CD_on_TEST", timestamp="2026-12-09T18:58:00Z",
+                  scientific_metadata={"pair_label": "CD_1"})
+    client_for(PAIR_DIR, ["front-1.jws", "back-1.jws"], record)
+    packet = parse_cd(PAIR_DIR, "back-1.jws")
+    assert packet.dataset_fields["timestamp"] == "2026-09-11T21:38:08-07:00"
+    assert packet.dataset_fields["dataset_name"] == "CD_1_CD_on_TEST"
+
+
+@requires_cd
 def test_single_side(client_for):
     files = client_for(PAIR_DIR, ["front-2.jws"])
     packet = parse_cd(PAIR_DIR, "front-2.jws")

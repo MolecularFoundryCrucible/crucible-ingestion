@@ -474,8 +474,9 @@ class JascoCdIngestor(CrucibleDatasetIngestor):
         self.data_type = "CD Spectrum"
 
     def parse_file_timestamp(self) -> None:
-        if self.timestamp:
-            return
+        # The measurement time comes from the file, always. The record's timestamp at this
+        # point is the API's creation-time default (the uploader can't read .jws), and a
+        # parsed timestamp is kept over it when the record is merged (to_ig_from_sql).
         sides = self._sides()
         start = (sides.get("front") or self._own()).start_time
         if start is not None:
