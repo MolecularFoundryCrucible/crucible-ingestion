@@ -1,10 +1,13 @@
 import io
-
-from pathlib import Path
-from PIL import Image
-import ncempy.io as nio
-import matplotlib.pyplot as plt
 import logging
+from datetime import datetime as dt
+from pathlib import Path
+from typing import ClassVar
+
+import matplotlib.pyplot as plt
+import ncempy.io as nio
+import numpy as np
+from PIL import Image
 
 from .crucible_ingestor import CrucibleDatasetIngestor
 
@@ -12,32 +15,67 @@ logger = logging.getLogger(__name__)
 logging.basicConfig(level=logging.INFO)
 
 
+_EMD_FORMAT_ATTRS = frozenset({"emd_group_type", "version_major", "version_minor"})
+
+
 class BerkeleyEmdIngestor(CrucibleDatasetIngestor):
-    '''subclass for ingesting Berkeley EMD files'''
+    """Subclass for ingesting Berkeley EMD files."""
+
+    description: ClassVar[str | None] = "Berkeley EMD electron microscopy file"
+    file_extensions: ClassVar[tuple[str, ...]] = (".emd",)
+    supported_filetypes: ClassVar[list[str]] = [".emd"]
 
     def is_file_supported(self):
-        if not self.match_name.endswith('.emd'):
+        if Path(self.match_name).suffix.lower() not in self.supported_filetypes:
             return False
         try:
             with nio.emd.fileEMD(self.file_to_upload, readonly=True) as emd1:
-                if len(emd1.list_emds) > 0:
-                    return True
-                else:
-                    return False
-        except:
+                return len(emd1.list_emds) > 0
+        except Exception:
             return False
 
-    
     def get_scientific_metadata(self):
         with nio.emd.fileEMD(self.file_to_upload, readonly=True) as emd1:
             self.scientific_metadata.update(emd1.getMetadata(0))
-        logger.info(f'Got metadata from Berkeley EMD: {self.scientific_metadata=}')
+            emd_group = emd1.list_emds[0]
+            group_name = emd_group.name.rstrip("/").split("/")[-1]
+            if group_name:
+                self.scientific_metadata["data group"] = group_name
+            for key, val in emd_group.attrs.items():
+                if key not in _EMD_FORMAT_ATTRS:
+                    self.scientific_metadata[key] = val
+        logger.info(f"Got metadata from Berkeley EMD: {self.scientific_metadata=}")
 
+    def parse_measurement(self):
+        for key in ("mode", "data group"):
+            value = self.scientific_metadata.get(key)
+            if isinstance(value, (bytes, np.bytes_)):
+                value = value.decode("utf-8", errors="ignore")
+            if isinstance(value, str):
+                value = value.strip()
+            if value:
+                self.measurement = value
+                logger.info(f"{self.measurement=}")
+                return
 
-    def get_dataset_metadata(self):
-         # Use parent class method to set data_format and size
-        CrucibleDatasetIngestor.get_dataset_metadata(self)
-        self.dataset_name = Path(self.match_name).name
+    def parse_file_timestamp(self):
+        if self.timestamp:
+            return
+        try:
+            with nio.emd.fileEMD(self.file_to_upload, readonly=True) as emd1:
+                emd_group = emd1.list_emds[0]
+                if "acquisition times" in emd_group:
+                    acq_times = np.asarray(emd_group["acquisition times"][()])
+                    if acq_times.size > 0:
+                        ts = float(acq_times.flat[0])
+                        if ts > 0:
+                            self.timestamp = dt.fromtimestamp(ts).isoformat()
+                            logger.info(f"{self.timestamp=}")
+                            return
+        except Exception as e:
+            logger.warning(f"Failed to read acquisition time from Berkeley EMD: {e}")
+
+        super().parse_file_timestamp()
 
 
     def generate_thumbnail(self, target_size=(200, 200), dpi=100):
@@ -92,7 +130,7 @@ class BerkeleyEmdIngestor(CrucibleDatasetIngestor):
             plt.close(fg)
             return im
         except Exception as e:
-            print(f"Failed to generate thumbnail: {e}")
+            logger.warning(f"Failed to generate thumbnail: {e}")
 
     def get_thumbnails(self):
         try:
@@ -100,4 +138,4 @@ class BerkeleyEmdIngestor(CrucibleDatasetIngestor):
             if thumbnail:
                 self.add_thumbnail(thumbnail, "EMD_Thumbnail")
         except Exception as e:
-            print(f"Failed to extract thumbnail: {e}")
+            logger.warning(f"Failed to extract thumbnail: {e}")
