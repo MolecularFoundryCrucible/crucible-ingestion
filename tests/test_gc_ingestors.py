@@ -198,9 +198,8 @@ def test_log_without_control_file_keeps_the_summary(tmp_path, client):
     client()
     packet = parse(opaque(tmp_path, results_log("FID")), DSID, "GCLogIngestor", file_name="set_FID.LOG")
     block = packet.scientific_metadata["FID"]
-    assert sorted(block) == ["carrier_gas", "first_injection_timestamp", "injection_count",
-                             "injection_volume_uL", "last_injection_timestamp", "log_file",
-                             "product_gas_flow_rate_sccm"]
+    assert sorted(block) == ["first_injection_timestamp", "injection_count",
+                             "last_injection_timestamp", "log_file"]
     assert block["injection_count"] == 2
     assert block["first_injection_timestamp"] == "2026-09-24T10:00:00"
 

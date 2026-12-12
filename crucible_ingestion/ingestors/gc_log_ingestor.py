@@ -84,11 +84,6 @@ class GCLogIngestor(CrucibleDatasetIngestor):
                 'injection_count': len(timestamps),
                 'first_injection_timestamp': timestamps[0].isoformat(),
                 'last_injection_timestamp': timestamps[-1].isoformat(),
-
-                # Present in the ISAAC CO2RR record but absent from this file.
-                'injection_volume_uL': None,
-                'carrier_gas': None,
-                'product_gas_flow_rate_sccm': None,
             }
             block.update(self._peak_tables(detector, detector_rows))
             self.scientific_metadata[detector] = block
@@ -221,9 +216,12 @@ class GCLogIngestor(CrucibleDatasetIngestor):
         return [key for key in self.scientific_metadata if key != 'technique']
 
     def owned_metadata_paths(self):
-        # a re-ingested (grown) log replaces its own detector blocks; the other
-        # detector's block, from the sibling log, is left alone
-        return [(detector,) for detector in self._parsed_detectors]
+        # a re-ingested (grown) log replaces what it parsed in its own detector blocks;
+        # the other detector's block, from the sibling log, is left alone, and so are
+        # values a person added to a block that the log itself does not contain
+        # (injection_volume_uL, carrier_gas, product_gas_flow_rate_sccm)
+        return [(detector, key) for detector in self._parsed_detectors
+                for key in self.scientific_metadata[detector]]
 
     def parse_measurement(self):
         self.measurement = 'Gas Chromatography'

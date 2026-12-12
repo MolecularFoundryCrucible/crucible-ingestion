@@ -150,16 +150,12 @@ class BiologicMptIngestor(CrucibleDatasetIngestor):
             'point_count': len(times),
             'duration_s': times[-1] if times else None,
             'sampling_interval_s': statistics.median(intervals) if intervals else None,
-
-            # Present in the ISAAC CO2RR record but absent from this file. Ewe is
-            # recorded against an unnamed reference, so converting it to V vs RHE
-            # needs all three of the electrode fields below.
-            'reference_electrode': None,
-            'reference_electrode_potential_V_vs_SHE': None,
-            #'electrolyte_pH': None,
-            'ir_compensation_ohm': None,
-            'cell_temperature_C': None,
         }
+        # Optional header fields: omit them when the file does not provide a value.
+        for key in ('anode_material', 'cathode_material', 'electrolyte', 'initial_state',
+                    'comments', 'electrode_surface_area_cm2'):
+            if self.scientific_metadata[key] is None:
+                del self.scientific_metadata[key]
 
     def parse_measurement(self):
         self.measurement = self.scientific_metadata.get('technique')
