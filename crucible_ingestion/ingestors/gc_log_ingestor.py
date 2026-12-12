@@ -84,11 +84,6 @@ class GCLogIngestor(CrucibleDatasetIngestor):
                 'injection_count': len(timestamps),
                 'first_injection_timestamp': timestamps[0].isoformat(),
                 'last_injection_timestamp': timestamps[-1].isoformat(),
-
-                # Present in the ISAAC CO2RR record but absent from this file.
-                'injection_volume_uL': None,
-                'carrier_gas': None,
-                'product_gas_flow_rate_sccm': None,
             }
             block.update(self._peak_tables(detector, detector_rows))
             self.scientific_metadata[detector] = block

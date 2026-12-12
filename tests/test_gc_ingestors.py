@@ -198,9 +198,8 @@ def test_log_without_control_file_keeps_the_summary(tmp_path, client):
     client()
     packet = parse(opaque(tmp_path, results_log("FID")), DSID, "GCLogIngestor", file_name="set_FID.LOG")
     block = packet.scientific_metadata["FID"]
-    assert sorted(block) == ["carrier_gas", "first_injection_timestamp", "injection_count",
-                             "injection_volume_uL", "last_injection_timestamp", "log_file",
-                             "product_gas_flow_rate_sccm"]
+    assert sorted(block) == ["first_injection_timestamp", "injection_count",
+                             "last_injection_timestamp", "log_file"]
     assert block["injection_count"] == 2
     assert block["first_injection_timestamp"] == "2026-09-24T10:00:00"
 
@@ -310,9 +309,10 @@ def test_reingesting_a_grown_log_replaces_its_own_block(tmp_path, client):
     set_client(None)
     first.update(control)
 
-    # what the dataset holds after the first ingestion, plus uploader and hand-entered values
+    # what the dataset holds after the first ingestion, plus uploader values and a
+    # placeholder earlier versions of this ingestor wrote
     stored = json.loads(json.dumps(first))
-    stored["FID"]["carrier_gas"] = "Ar"
+    stored["FID"]["carrier_gas"] = None
     stored["TCD"] = {"log_file": "set_TCD.LOG", "injection_count": 5}
     stored["log_preview"] = {"FID": {"injection_count": 2}}
     stored["gc_set"] = {"name": "set"}
@@ -325,13 +325,31 @@ def test_reingesting_a_grown_log_replaces_its_own_block(tmp_path, client):
     assert md["FID"]["last_injection_timestamp"] == "2026-09-24T10:03:00"
     assert md["FID"]["injections"]["run"] == ["set_FID01.CHR", "set_FID02.CHR", "set_FID03.CHR"]
     assert md["FID"]["compounds"]["CH4"]["Area"] == [11.0, 12.0, 13.0]
-    # a value entered by hand where the parse only has a placeholder is kept
-    assert md["FID"]["carrier_gas"] == "Ar"
+    # keys the log no longer writes are dropped from its block
+    assert "carrier_gas" not in md["FID"]
     # everything this log does not own is untouched
     assert md["TCD"] == {"log_file": "set_TCD.LOG", "injection_count": 5}
     assert md["log_preview"] == {"FID": {"injection_count": 2}}
     assert md["gc_set"] == {"name": "set"}
     assert md["gc_control_files"] == control["gc_control_files"]
+
+
+def test_reingesting_a_log_that_falls_back_to_the_summary_drops_its_peak_tables(tmp_path, client):
+    control = ingested_control(tmp_path)
+    set_client(SimpleNamespace(datasets=FakeDatasets(control)))
+    first = parse(opaque(tmp_path, results_log("FID"), "v1"), DSID, "GCLogIngestor",
+                  file_name="set_FID.LOG").scientific_metadata
+    set_client(None)
+    assert "compounds" in first["FID"]
+    first.update(control)
+    client(first)
+
+    # the re-ingested rows no longer fit the control file's columns
+    packet = parse(opaque(tmp_path, results_log("FID", control=None), "v2"), DSID,
+                   "GCLogIngestor", file_name="set_FID.LOG")
+    block = packet.scientific_metadata["FID"]
+    assert sorted(block) == ["first_injection_timestamp", "injection_count",
+                             "last_injection_timestamp", "log_file"]
 
 
 def test_reingesting_a_replaced_chromatogram_replaces_only_its_entry(tmp_path, client):
