@@ -13,13 +13,21 @@
           "const": "emd",
           "type": "string"
         },
-        "data_type": {},
+        "data_type": {
+          "const": "single",
+          "type": "string"
+        },
         "dataset_name": {
           "const": "0tekya6wq5t85000ck46y2cxrr.emd",
           "type": "string"
         },
+        "instrument_id": {},
+        "instrument_mfid": {},
         "instrument_name": {},
-        "measurement": {},
+        "measurement": {
+          "const": "single",
+          "type": "string"
+        },
         "owner_orcid": {},
         "project_id": {},
         "public": {
@@ -28,7 +36,7 @@
         },
         "session_name": {},
         "timestamp": {
-          "const": "2026-08-10T13:13:31.482574",
+          "const": "2026-11-17T16:05:56.622006",
           "type": "string"
         },
         "unique_id": {
@@ -40,6 +48,8 @@
         "data_format",
         "data_type",
         "dataset_name",
+        "instrument_id",
+        "instrument_mfid",
         "instrument_name",
         "measurement",
         "owner_orcid",
@@ -51,11 +61,35 @@
       ],
       "type": "object"
     },
+    "extra_files": {
+      "maxItems": 0,
+      "minItems": 0,
+      "type": "array"
+    },
+    "file_to_upload": {
+      "const": "tests/data/team05/0tekya6wq5t85000ck46y2cxrr.emd",
+      "type": "string"
+    },
     "ingestion_class": {
       "const": "BerkeleyEmdIngestor",
       "type": "string"
     },
     "keywords": {
+      "allOf": [
+        {
+          "contains": {
+            "const": "single"
+          }
+        }
+      ],
+      "items": {
+        "type": "string"
+      },
+      "maxItems": 1,
+      "minItems": 1,
+      "type": "array"
+    },
+    "owned_metadata_paths": {
       "maxItems": 0,
       "minItems": 0,
       "type": "array"
@@ -99,6 +133,10 @@
         "convergence angle": {
           "const": 9.719288170065643e-05,
           "type": "number"
+        },
+        "data group": {
+          "const": "single",
+          "type": "string"
         },
         "defocus": {
           "const": 0.0,
@@ -185,6 +223,7 @@
         "camera length index",
         "condenser stigmator",
         "convergence angle",
+        "data group",
         "defocus",
         "diffraction shift",
         "high tension",
@@ -228,8 +267,11 @@
   "required": [
     "children",
     "dataset_fields",
+    "extra_files",
+    "file_to_upload",
     "ingestion_class",
     "keywords",
+    "owned_metadata_paths",
     "samples",
     "scientific_metadata",
     "thumbnails",

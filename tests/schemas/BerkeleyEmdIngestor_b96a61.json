@@ -13,13 +13,21 @@
           "const": "emd",
           "type": "string"
         },
-        "data_type": {},
+        "data_type": {
+          "const": "drift",
+          "type": "string"
+        },
         "dataset_name": {
           "const": "Rotation_2.emd",
           "type": "string"
         },
+        "instrument_id": {},
+        "instrument_mfid": {},
         "instrument_name": {},
-        "measurement": {},
+        "measurement": {
+          "const": "drift",
+          "type": "string"
+        },
         "owner_orcid": {},
         "project_id": {},
         "public": {
@@ -28,7 +36,7 @@
         },
         "session_name": {},
         "timestamp": {
-          "const": "2026-08-10T13:13:31.482647",
+          "const": "2019-10-04T19:20:28.375000+00:00",
           "type": "string"
         },
         "unique_id": {
@@ -40,6 +48,8 @@
         "data_format",
         "data_type",
         "dataset_name",
+        "instrument_id",
+        "instrument_mfid",
         "instrument_name",
         "measurement",
         "owner_orcid",
@@ -51,11 +61,35 @@
       ],
       "type": "object"
     },
+    "extra_files": {
+      "maxItems": 0,
+      "minItems": 0,
+      "type": "array"
+    },
+    "file_to_upload": {
+      "const": "tests/data/team05/Rotation_2.emd",
+      "type": "string"
+    },
     "ingestion_class": {
       "const": "BerkeleyEmdIngestor",
       "type": "string"
     },
     "keywords": {
+      "allOf": [
+        {
+          "contains": {
+            "const": "drift"
+          }
+        }
+      ],
+      "items": {
+        "type": "string"
+      },
+      "maxItems": 1,
+      "minItems": 1,
+      "type": "array"
+    },
+    "owned_metadata_paths": {
       "maxItems": 0,
       "minItems": 0,
       "type": "array"
@@ -84,6 +118,10 @@
           "const": 0.024979373255162828,
           "type": "number"
         },
+        "data group": {
+          "const": "drift",
+          "type": "string"
+        },
         "defocus": {
           "const": 6.761511926296307e-06,
           "type": "number"
@@ -108,6 +146,30 @@
           "const": "TEAM 0.5",
           "type": "string"
         },
+        "rotSetting": {
+          "const": 0.0,
+          "type": "number"
+        },
+        "rotations": {
+          "allOf": [
+            {
+              "contains": {
+                "const": 0
+              }
+            },
+            {
+              "contains": {
+                "const": 90
+              }
+            }
+          ],
+          "items": {
+            "type": "number"
+          },
+          "maxItems": 2,
+          "minItems": 2,
+          "type": "array"
+        },
         "sample name": {
           "const": "",
           "type": "string"
@@ -122,12 +184,15 @@
         "binning",
         "camera length",
         "convergence angle",
+        "data group",
         "defocus",
         "dwell time",
         "high tension",
         "magnification",
         "max binning",
         "name",
+        "rotSetting",
+        "rotations",
         "sample name",
         "spot size"
       ],
@@ -165,8 +230,11 @@
   "required": [
     "children",
     "dataset_fields",
+    "extra_files",
+    "file_to_upload",
     "ingestion_class",
     "keywords",
+    "owned_metadata_paths",
     "samples",
     "scientific_metadata",
     "thumbnails",
