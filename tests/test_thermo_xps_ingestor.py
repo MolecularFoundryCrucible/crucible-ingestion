@@ -24,6 +24,7 @@ from crucible_ingestion.client import set_client
 from crucible_ingestion.data_ingestion import parse
 from crucible_ingestion.ingestors import thermo_xps_ingestor
 from crucible_ingestion.ingestors.registry import capabilities, find_supported_ingestor
+from crucible_ingestion.utils import merge_with_record
 from crucible_ingestion.ingestors.thermo_xps_ingestor import (
     ACQUISITION_STREAM,
     SUMMARY_STREAM,
@@ -1090,9 +1091,9 @@ def test_timestamp_falls_back_to_the_creation_time(tmp_path, offline_client):
 class Record:
     """The scientific metadata and timestamp of a dataset record, updated the way the push does it.
 
-    push_packet() sends the packet's metadata with overwrite=False, a PATCH that merges
-    into what the record holds: a key of the packet replaces the record's, a key the
-    packet lacks stays as it was. The timestamp of the packet replaces the record's.
+    push_packet() merges the packet into the record as it is at push time, the packet
+    winning in its owned paths and the record elsewhere, and replaces the document
+    (replace_scientific_metadata). The timestamp of the packet replaces the record's.
     """
 
     def __init__(self):
@@ -1106,7 +1107,9 @@ class Record:
         packet = parse(path, TEST_DSID, file_name=file_name)
         if cls is not None:
             assert packet.ingestion_class == cls.__name__
-        self.metadata.update(json.loads(json.dumps(packet.scientific_metadata)))
+        self.metadata = merge_with_record(json.loads(json.dumps(packet.scientific_metadata)),
+                                          self.metadata,
+                                          [tuple(path) for path in packet.owned_metadata_paths])
         self.timestamp = packet.dataset_fields["timestamp"]
         return packet.scientific_metadata
 

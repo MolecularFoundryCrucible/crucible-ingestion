@@ -164,8 +164,8 @@ _CORE_LEVEL_RE = re.compile(r"^([A-Z][a-z]?)\s*([1-9][spdfgh](?:[1-9]/2)?)$")
 DERIVED_KEYS = ("source_file", "date_acquired", "total_spectra", "spectra_summary",
                 "spectra", "events", "depth_profile")
 # Written in place of a derived key the record holds and the rebuild no longer has.
-# The push merges metadata into the record key by key, so a key that is only left
-# out of the packet would stay on the record with its old value.
+# The push keeps the record's value of an owned key the packet leaves out, so a key
+# that is only left out of the packet would stay on the record with its old value.
 CLEARED_VALUES: dict[str, Any] = {"events": [], "depth_profile": {}}
 
 
@@ -1241,8 +1241,9 @@ class ThermoXpsIngestor(CrucibleDatasetIngestor):
 
     def owned_metadata_paths(self):
         # a re-ingested region file replaces its own block; the blocks of sibling
-        # region files that share the dataset are left alone
-        return [("regions", self._key())]
+        # region files that share the dataset are left alone. The summary is rebuilt
+        # from every block, so the rebuild replaces the record's
+        return [("regions", self._key())] + [(key,) for key in DERIVED_KEYS]
 
     def to_ig_from_sql(self, dataset_obj, sql_import_attr):
         super().to_ig_from_sql(dataset_obj, sql_import_attr)
