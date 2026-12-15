@@ -13,19 +13,15 @@
           "const": "emi",
           "type": "string"
         },
-        "data_type": {
-          "const": "STEM nP SA Zoom Image",
-          "type": "string"
-        },
+        "data_type": {},
         "dataset_name": {
           "const": "STEM_imaging_non-pixelated.emi",
           "type": "string"
         },
+        "instrument_id": {},
+        "instrument_mfid": {},
         "instrument_name": {},
-        "measurement": {
-          "const": "STEM nP SA Zoom Image",
-          "type": "string"
-        },
+        "measurement": {},
         "owner_orcid": {},
         "project_id": {},
         "public": {
@@ -46,6 +42,8 @@
         "data_format",
         "data_type",
         "dataset_name",
+        "instrument_id",
+        "instrument_mfid",
         "instrument_name",
         "measurement",
         "owner_orcid",
@@ -57,23 +55,27 @@
       ],
       "type": "object"
     },
+    "extra_files": {
+      "maxItems": 0,
+      "minItems": 0,
+      "type": "array"
+    },
+    "file_to_upload": {
+      "const": "tests/data/team05/STEM_imaging_non-pixelated.emi",
+      "type": "string"
+    },
     "ingestion_class": {
       "const": "EmiIngestor",
       "type": "string"
     },
     "keywords": {
-      "allOf": [
-        {
-          "contains": {
-            "const": "STEM nP SA Zoom Image"
-          }
-        }
-      ],
-      "items": {
-        "type": "string"
-      },
-      "maxItems": 1,
-      "minItems": 1,
+      "maxItems": 0,
+      "minItems": 0,
+      "type": "array"
+    },
+    "owned_metadata_paths": {
+      "maxItems": 0,
+      "minItems": 0,
       "type": "array"
     },
     "samples": {
@@ -311,8 +313,11 @@
   "required": [
     "children",
     "dataset_fields",
+    "extra_files",
+    "file_to_upload",
     "ingestion_class",
     "keywords",
+    "owned_metadata_paths",
     "samples",
     "scientific_metadata",
     "thumbnails",
