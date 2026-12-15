@@ -13,13 +13,21 @@
           "const": "emd",
           "type": "string"
         },
-        "data_type": {},
+        "data_type": {
+          "const": "single",
+          "type": "string"
+        },
         "dataset_name": {
           "const": "Acquire_0001.emd",
           "type": "string"
         },
+        "instrument_id": {},
+        "instrument_mfid": {},
         "instrument_name": {},
-        "measurement": {},
+        "measurement": {
+          "const": "single",
+          "type": "string"
+        },
         "owner_orcid": {},
         "project_id": {},
         "public": {
@@ -28,7 +36,7 @@
         },
         "session_name": {},
         "timestamp": {
-          "const": "2026-08-10T13:13:31.482439",
+          "const": "2026-04-01T16:34:16.734375+00:00",
           "type": "string"
         },
         "unique_id": {
@@ -40,6 +48,8 @@
         "data_format",
         "data_type",
         "dataset_name",
+        "instrument_id",
+        "instrument_mfid",
         "instrument_name",
         "measurement",
         "owner_orcid",
@@ -51,11 +61,35 @@
       ],
       "type": "object"
     },
+    "extra_files": {
+      "maxItems": 0,
+      "minItems": 0,
+      "type": "array"
+    },
+    "file_to_upload": {
+      "const": "tests/data/team05/Acquire_0001.emd",
+      "type": "string"
+    },
     "ingestion_class": {
       "const": "BerkeleyEmdIngestor",
       "type": "string"
     },
     "keywords": {
+      "allOf": [
+        {
+          "contains": {
+            "const": "single"
+          }
+        }
+      ],
+      "items": {
+        "type": "string"
+      },
+      "maxItems": 1,
+      "minItems": 1,
+      "type": "array"
+    },
+    "owned_metadata_paths": {
       "maxItems": 0,
       "minItems": 0,
       "type": "array"
@@ -68,6 +102,10 @@
     "scientific_metadata": {
       "additionalProperties": true,
       "properties": {
+        "STEMexperiments_version": {
+          "const": "2.1",
+          "type": "string"
+        },
         "binning": {
           "const": 8.0,
           "type": "number"
@@ -103,6 +141,10 @@
         "convergence angle": {
           "const": 0.025008752280234126,
           "type": "number"
+        },
+        "data group": {
+          "const": "single",
+          "type": "string"
         },
         "defocus": {
           "const": 3.385441957998976e-08,
@@ -182,14 +224,20 @@
         "user name": {
           "const": "",
           "type": "string"
+        },
+        "uuid": {
+          "const": "9f04cab0-2de8-11f1-a21f-001b21143e6e",
+          "type": "string"
         }
       },
       "required": [
+        "STEMexperiments_version",
         "binning",
         "camera length",
         "camera length index",
         "condenser stigmator",
         "convergence angle",
+        "data group",
         "defocus",
         "dwell time",
         "high tension",
@@ -201,7 +249,8 @@
         "stage position",
         "stage type",
         "stem rotation",
-        "user name"
+        "user name",
+        "uuid"
       ],
       "type": "object"
     },
@@ -237,8 +286,11 @@
   "required": [
     "children",
     "dataset_fields",
+    "extra_files",
+    "file_to_upload",
     "ingestion_class",
     "keywords",
+    "owned_metadata_paths",
     "samples",
     "scientific_metadata",
     "thumbnails",
