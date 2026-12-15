@@ -5,10 +5,11 @@ should claim it, and the key paths and types its packet has (from tests/schemas)
 suite that uploads the file to a live Crucible can check what ingestion wrote without
 depending on jsonschema. Paths are lists of keys; values are not included.
 
-The default tier keeps the smallest file of each ingestor, if it is under
-DEFAULT_MAX_BYTES. Files listed in the registry but absent from tests/data are marked
-missing. dataset_fields leaves out unique_id and public, which the test's own dataset
-creation sets.
+dataset_fields lists only the fields push_packet() writes to the record. requires says
+what Crucible must already hold for a file's ingestor to produce everything its schema
+has. The default tier keeps the smallest file of each ingestor that is under
+DEFAULT_MAX_BYTES and requires nothing. Files listed in the registry but absent from
+tests/data are marked missing.
 
     uv run python tests/export_ingestion_manifest.py > manifest.json
 """
@@ -18,10 +19,19 @@ import sys
 
 from make_schemas import DATA_DIR, REGISTRY, SCHEMA_DIR
 
+from crucible_ingestion.data_ingestion import PATCHABLE_DATASET_FIELDS
+
 BUCKET = "gs://crucible-ingestion-test-data"
-SECTIONS = ("dataset_fields", "scientific_metadata")
 DEFAULT_MAX_BYTES = 25 * 1024 * 1024
-SET_AT_CREATION = {"unique_id", "public"}
+REQUIRES = {
+    "SpinRunIngestor_10kLegacy": [
+        "creates or reuses samples with fixed MFIDs from the file",
+        "links samples to precursors by MFID or name"],
+    "NirvanaMultiPosLineScanIngestor": [
+        "creates or reuses samples with fixed MFIDs from the file",
+        "links samples to precursors by MFID"],
+    "RgaTeyBatchIngestor": ["samples in project 10k_perovskites"],
+}
 
 
 def key_paths(schema, prefix=()):
@@ -58,17 +68,20 @@ def main():
             "size": path.stat().st_size if path.is_file() else None,
             "missing": not path.is_file(),
             "ingestor": entry["ingestor"],
-            "key_paths": {section: [p for p in key_paths(schema["properties"][section])
-                                    if p[0][0] not in SET_AT_CREATION]
-                          for section in SECTIONS},
+            "requires": REQUIRES.get(entry["ingestor"], []),
+            "key_paths": {
+                "dataset_fields": [p for p in key_paths(schema["properties"]["dataset_fields"])
+                                   if p[0][0] in PATCHABLE_DATASET_FIELDS],
+                "scientific_metadata": key_paths(schema["properties"]["scientific_metadata"]),
+            },
             "counts": {key: array_size(schema, key)
                        for key in ("keywords", "samples", "children", "thumbnails")},
         })
 
     smallest = {}
     for e in entries:
-        if not e["missing"] and e["size"] <= DEFAULT_MAX_BYTES and (e["ingestor"] not in smallest
-                                 or e["size"] < smallest[e["ingestor"]]["size"]):
+        eligible = not e["missing"] and not e["requires"] and e["size"] <= DEFAULT_MAX_BYTES
+        if eligible and (e["ingestor"] not in smallest or e["size"] < smallest[e["ingestor"]]["size"]):
             smallest[e["ingestor"]] = e
     for e in entries:
         e["tier"] = "default" if smallest.get(e["ingestor"]) is e else "full"
