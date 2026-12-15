@@ -309,7 +309,9 @@ def plot_scan(scan: RasScan, caption: str) -> Image.Image:
     fig, ax = plt.subplots()
     try:
         ax.plot(scan.angle, scan.intensity, color="tab:blue", linewidth=0.8)
-        ax.set_xlabel("2θ (°)" if (scan.axis or "").find("2-Theta") >= 0 else f"{scan.axis or 'Angle'} (°)")
+        axis = scan.axis or ""
+        is_two_theta = "2-Theta" in axis or axis.startswith("TwoTheta")  # .ras / .rasx names
+        ax.set_xlabel("2θ (°)" if is_two_theta else f"{axis or 'Angle'} (°)")
         ax.set_ylabel(f"Intensity ({scan.intensity_unit})")
         ax.set_title(caption)
         buf = BytesIO()

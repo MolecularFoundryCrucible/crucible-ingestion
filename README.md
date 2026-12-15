@@ -120,6 +120,17 @@ failure. Files already in the registry are skipped, so running it with no argume
 up only what is new. Review the generated schema before committing -- it records what the
 code does today, bugs included.
 
+## Re-ingesting a file
+
+Values already on the dataset record normally win over parsed ones, so what a person entered is kept. An ingestor whose file can be replaced or grow (a GC log, a set of region files) can declare the metadata it writes as its own by returning key paths from `owned_metadata_paths()`. Re-ingesting the file then replaces those blocks with the fresh parse, filling only values the parse left empty from the record.
+
+To remove keys, `push_packet()` replaces the whole metadata document for such an ingestor instead of merging into it. It reads the record again just before writing and sends its ETag, so a change made since `parse()` is merged in rather than lost, and a write that lands in between makes it read and merge again. This has two consequences:
+
+- Keys a person added inside an owned block are removed on re-ingestion. Keep hand-entered fields outside owned paths.
+- Everything outside owned paths is kept, including edits made while the file was being parsed.
+
+Ingestors that declare no owned paths merge into the record as before.
+
 ## Test data
 
 The files the tests parse live in GCS, not in this repo. Pull them before running the
@@ -140,5 +151,6 @@ the destination. Removing a file from the bucket has to be done explicitly.
 
 ## Running in the cloud
 
-The RabbitMQ consumer that runs this package in GCP lives in a separate repo,
-`ingestion-cloud-consumer`.
+The RabbitMQ worker that runs this package in GCP lives in a separate repo,
+[`crucible-worker`](https://github.com/MolecularFoundryCrucible/crucible-worker); its image is
+`ghcr.io/molecularfoundrycrucible/crucible-worker-ingestion`.

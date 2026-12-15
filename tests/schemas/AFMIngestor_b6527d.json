@@ -14,19 +14,21 @@
           "type": "string"
         },
         "data_type": {
-          "const": "MultiChannelAFM - AC Mode::HeightRetrace,AmplitudeRetrace,PhaseRetrace,ZSensorRetrace",
+          "const": "AFM Image",
           "type": "string"
         },
         "dataset_name": {
-          "const": "Users-mkwall-Git-crucible-main-crucible-ingestion-tests-data-example_afm.ibw",
+          "const": "example_afm",
           "type": "string"
         },
+        "instrument_id": {},
+        "instrument_mfid": {},
         "instrument_name": {
           "const": "jupiterafm",
           "type": "string"
         },
         "measurement": {
-          "const": "MultiChannelAFM - AC Mode::HeightRetrace,AmplitudeRetrace,PhaseRetrace,ZSensorRetrace",
+          "const": "AFM",
           "type": "string"
         },
         "owner_orcid": {},
@@ -37,7 +39,7 @@
         },
         "session_name": {},
         "timestamp": {
-          "const": "2025-07-22T14:05:15",
+          "const": "2025-07-22T14:05:15-07:00",
           "type": "string"
         },
         "unique_id": {
@@ -49,6 +51,8 @@
         "data_format",
         "data_type",
         "dataset_name",
+        "instrument_id",
+        "instrument_mfid",
         "instrument_name",
         "measurement",
         "owner_orcid",
@@ -60,6 +64,15 @@
       ],
       "type": "object"
     },
+    "extra_files": {
+      "maxItems": 0,
+      "minItems": 0,
+      "type": "array"
+    },
+    "file_to_upload": {
+      "const": "tests/data/example_afm.ibw",
+      "type": "string"
+    },
     "ingestion_class": {
       "const": "AFMIngestor",
       "type": "string"
@@ -68,12 +81,12 @@
       "allOf": [
         {
           "contains": {
-            "const": "MultiChannelAFM - AC Mode::HeightRetrace,AmplitudeRetrace,PhaseRetrace,ZSensorRetrace"
+            "const": "AFM Image"
           }
         },
         {
           "contains": {
-            "const": "data"
+            "const": "AFM"
           }
         },
         {
@@ -85,8 +98,8 @@
       "items": {
         "type": "string"
       },
-      "maxItems": 4,
-      "minItems": 4,
+      "maxItems": 3,
+      "minItems": 3,
       "type": "array"
     },
     "samples": {
@@ -97,6 +110,14 @@
     "scientific_metadata": {
       "additionalProperties": true,
       "properties": {
+        "acquired_time": {
+          "const": "2025-07-22T14:05:15-07:00",
+          "type": "string"
+        },
+        "amplitude_invols": {
+          "const": 3.6146e-08,
+          "type": "number"
+        },
         "channel_names": {
           "allOf": [
             {
@@ -142,44 +163,6 @@
                   "type": "boolean"
                 },
                 "max": {
-                  "const": 229.06271362304688,
-                  "type": "number"
-                },
-                "min": {
-                  "const": 178.9914093017578,
-                  "type": "number"
-                },
-                "range": {
-                  "const": 50.07130432128906,
-                  "type": "number"
-                },
-                "std": {
-                  "const": 2.700129356866095,
-                  "type": "number"
-                }
-              },
-              "required": [
-                "fraction_finite",
-                "has_nan_or_inf",
-                "max",
-                "min",
-                "range",
-                "std"
-              ],
-              "type": "object"
-            },
-            "HeightRetrace": {
-              "additionalProperties": true,
-              "properties": {
-                "fraction_finite": {
-                  "const": 1.0,
-                  "type": "number"
-                },
-                "has_nan_or_inf": {
-                  "const": false,
-                  "type": "boolean"
-                },
-                "max": {
                   "const": 9.312076443279693e-09,
                   "type": "number"
                 },
@@ -206,7 +189,83 @@
               ],
               "type": "object"
             },
+            "HeightRetrace": {
+              "additionalProperties": true,
+              "properties": {
+                "fraction_finite": {
+                  "const": 1.0,
+                  "type": "number"
+                },
+                "has_nan_or_inf": {
+                  "const": false,
+                  "type": "boolean"
+                },
+                "max": {
+                  "const": 7.104620181053178e-08,
+                  "type": "number"
+                },
+                "min": {
+                  "const": -1.844500729930587e-08,
+                  "type": "number"
+                },
+                "range": {
+                  "const": 8.949120910983765e-08,
+                  "type": "number"
+                },
+                "std": {
+                  "const": 7.477942335454384e-09,
+                  "type": "number"
+                }
+              },
+              "required": [
+                "fraction_finite",
+                "has_nan_or_inf",
+                "max",
+                "min",
+                "range",
+                "std"
+              ],
+              "type": "object"
+            },
             "PhaseRetrace": {
+              "additionalProperties": true,
+              "properties": {
+                "fraction_finite": {
+                  "const": 1.0,
+                  "type": "number"
+                },
+                "has_nan_or_inf": {
+                  "const": false,
+                  "type": "boolean"
+                },
+                "max": {
+                  "const": 229.06271362304688,
+                  "type": "number"
+                },
+                "min": {
+                  "const": 178.9914093017578,
+                  "type": "number"
+                },
+                "range": {
+                  "const": 50.07130432128906,
+                  "type": "number"
+                },
+                "std": {
+                  "const": 2.700129356866095,
+                  "type": "number"
+                }
+              },
+              "required": [
+                "fraction_finite",
+                "has_nan_or_inf",
+                "max",
+                "min",
+                "range",
+                "std"
+              ],
+              "type": "object"
+            },
+            "ZSensorRetrace": {
               "additionalProperties": true,
               "properties": {
                 "fraction_finite": {
@@ -243,19 +302,34 @@
                 "std"
               ],
               "type": "object"
+            }
+          },
+          "required": [
+            "AmplitudeRetrace",
+            "HeightRetrace",
+            "PhaseRetrace",
+            "ZSensorRetrace"
+          ],
+          "type": "object"
+        },
+        "channel_units": {
+          "additionalProperties": true,
+          "properties": {
+            "AmplitudeRetrace": {
+              "const": "m",
+              "type": "string"
+            },
+            "HeightRetrace": {
+              "const": "m",
+              "type": "string"
+            },
+            "PhaseRetrace": {
+              "const": "deg",
+              "type": "string"
             },
             "ZSensorRetrace": {
-              "additionalProperties": true,
-              "properties": {
-                "error": {
-                  "const": "index 4 is out of bounds for axis 2 with size 4",
-                  "type": "string"
-                }
-              },
-              "required": [
-                "error"
-              ],
-              "type": "object"
+              "const": "m",
+              "type": "string"
             }
           },
           "required": [
@@ -306,15 +380,26 @@
           "const": false,
           "type": "boolean"
         },
+        "height_leveled_range_nm": {
+          "const": 89.49120939932405,
+          "type": "number"
+        },
+        "height_leveled_rms_nm": {
+          "const": 7.477942335453984,
+          "type": "number"
+        },
+        "height_leveling": {
+          "const": "line-by-line first order",
+          "type": "string"
+        },
         "height_z_range_nm": {
-          "const": 5.680862447121626,
+          "const": 89.49120910983765,
           "type": "number"
         },
         "height_z_std_nm": {
-          "const": 0.364883013996201,
+          "const": 7.477942335454385,
           "type": "number"
         },
-        "humidity": {},
         "ibw_version": {
           "const": 5,
           "type": "number"
@@ -338,9 +423,21 @@
           "const": "AC Mode",
           "type": "string"
         },
+        "integral_gain": {
+          "const": 24.409,
+          "type": "number"
+        },
         "is_square": {
           "const": true,
           "type": "boolean"
+        },
+        "microscope_id": {
+          "const": "6",
+          "type": "string"
+        },
+        "microscope_model": {
+          "const": "Jupiter",
+          "type": "string"
         },
         "n_channels": {
           "const": 4,
@@ -350,12 +447,40 @@
           "const": 3.007296705882353e-08,
           "type": "number"
         },
+        "save_folder": {
+          "const": "D/monisaraswat/250722/",
+          "type": "string"
+        },
         "scan_angle_deg": {
           "const": 0.0,
           "type": "number"
         },
+        "scan_down": {
+          "const": true,
+          "type": "boolean"
+        },
+        "scan_duration_s": {
+          "const": 255.59105431309902,
+          "type": "number"
+        },
+        "scan_lines": {
+          "const": 256.0,
+          "type": "number"
+        },
+        "scan_mode": {
+          "const": "Closed Loop",
+          "type": "string"
+        },
+        "scan_points": {
+          "const": 256.0,
+          "type": "number"
+        },
         "scan_rate_hz": {
           "const": 1.0016,
+          "type": "number"
+        },
+        "scan_size_m": {
+          "const": 7.6686e-06,
           "type": "number"
         },
         "scan_size_x_m": {
@@ -370,33 +495,49 @@
           "const": 0.0008,
           "type": "number"
         },
-        "setpoint_units": {},
+        "software_version": {
+          "const": "18.49.53",
+          "type": "string"
+        },
         "spring_constant_n_m": {
           "const": 18.252,
           "type": "number"
         },
-        "temperature": {},
-        "tip_serial": {
-          "const": "6",
+        "thermal_frequency_hz": {
+          "const": 270840.0,
+          "type": "number"
+        },
+        "thermal_q": {
+          "const": 403.22,
+          "type": "number"
+        },
+        "user_folder": {
+          "const": "monisaraswat",
           "type": "string"
         },
         "x_offset_m": {
-          "const": 3.007296705882353e-08,
+          "const": 0.0,
           "type": "number"
         },
         "x_offset_um": {
           "const": 8.433399999999999,
           "type": "number"
         },
+        "y_offset_m": {
+          "const": 0.0,
+          "type": "number"
+        },
         "y_offset_um": {
           "const": 3.4825,
           "type": "number"
-        },
-        "z_range_m": {}
+        }
       },
       "required": [
+        "acquired_time",
+        "amplitude_invols",
         "channel_names",
         "channel_stats",
+        "channel_units",
         "data_type",
         "deflection_invols",
         "drive_amplitude_v",
@@ -407,28 +548,41 @@
         "has_zsensor",
         "height_fraction_finite",
         "height_has_nan_or_inf",
+        "height_leveled_range_nm",
+        "height_leveled_rms_nm",
+        "height_leveling",
         "height_z_range_nm",
         "height_z_std_nm",
-        "humidity",
         "ibw_version",
         "image_size_px",
         "imaging_mode",
+        "integral_gain",
         "is_square",
+        "microscope_id",
+        "microscope_model",
         "n_channels",
         "pixel_size_m",
+        "save_folder",
         "scan_angle_deg",
+        "scan_down",
+        "scan_duration_s",
+        "scan_lines",
+        "scan_mode",
+        "scan_points",
         "scan_rate_hz",
+        "scan_size_m",
         "scan_size_x_m",
         "scan_size_y_m",
         "setpoint",
-        "setpoint_units",
+        "software_version",
         "spring_constant_n_m",
-        "temperature",
-        "tip_serial",
+        "thermal_frequency_hz",
+        "thermal_q",
+        "user_folder",
         "x_offset_m",
         "x_offset_um",
-        "y_offset_um",
-        "z_range_m"
+        "y_offset_m",
+        "y_offset_um"
       ],
       "type": "object"
     },
@@ -440,8 +594,12 @@
           "additionalProperties": true,
           "properties": {
             "caption": {
-              "const": "AmplitudeRetrace",
+              "const": "example_afm: Height (leveled), Amplitude, Phase",
               "type": "string"
+            },
+            "replace": {
+              "const": true,
+              "type": "boolean"
             },
             "thumbnail": {
               "type": "string"
@@ -449,6 +607,7 @@
           },
           "required": [
             "caption",
+            "replace",
             "thumbnail"
           ],
           "type": "object"
@@ -464,6 +623,8 @@
   "required": [
     "children",
     "dataset_fields",
+    "extra_files",
+    "file_to_upload",
     "ingestion_class",
     "keywords",
     "samples",

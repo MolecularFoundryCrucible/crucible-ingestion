@@ -44,6 +44,8 @@ from .horiba_ngs_ingestor import HoribaNgsIngestor
 from .kratos_xps_ingestor import KratosXpsIngestor
 from .thermo_xps_ingestor import ThermoXpsIngestor
 from .rigaku_smartlab120_ingestor import RigakuSmartLab120Ingestor
+from .rigaku_smartlab_rasx_ingestor import RigakuSmartLabRasxIngestor
+from .jasco_cd_ingestor import JascoCdIngestor
 from .emd_ingestor import BerkeleyEmdIngestor
 from .emd_velox_ingestor import VeloxEmdIngestor
 from .mrc_ingestor import MrcIngestor
@@ -99,6 +101,8 @@ ingestor_list = [AFMIngestor,
                 KratosXpsIngestor,
                 ThermoXpsIngestor,
                 RigakuSmartLab120Ingestor,
+                RigakuSmartLabRasxIngestor,
+                JascoCdIngestor,
                 BerkeleyEmdIngestor,
                 VeloxEmdIngestor,
                 MrcIngestor,
