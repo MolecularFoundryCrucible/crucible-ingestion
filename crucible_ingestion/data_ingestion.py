@@ -1,4 +1,5 @@
 # packages
+import copy
 import logging
 import os
 import requests
@@ -6,7 +7,7 @@ from .constants import sql_import_attr, sql_export_attr
 import orjson
 from crucible.models import Dataset, Sample
 from crucible.utils.identifiers import is_mfid
-from .utils import sanitize_metadata, get_ingestion_githash
+from .utils import sanitize_metadata, get_ingestion_githash, merge_with_record
 from .ingestors.registry import find_supported_ingestor
 from .ingestors.crucible_ingestor import cleanup_tmp_files
 from .packet import IngestionPacket
@@ -163,6 +164,7 @@ def parse(dataset_to_process, dsid, ingestion_class=None, cleanup=True, file_nam
             children=ig.children,
             thumbnails=ig.thumbnails,
             extra_files=list(ig.extra_files),
+            owned_metadata_paths=[list(path) for path in ig.owned_metadata_paths()],
         )
 
     if cleanup:
@@ -196,6 +198,33 @@ def push_file(dsid, path, ingestion_class = None):
                                    status = 'not_requested',
                                    ingestion_githash = get_ingestion_githash())
     return add_file_response
+
+
+METADATA_REPLACE_ATTEMPTS = 5
+
+
+def replace_scientific_metadata(packet):
+    """Replace the dataset's metadata with the packet merged into the record as it is now.
+
+    A merge (PATCH) cannot remove keys, so an owned path would keep what an earlier
+    ingestion wrote there. The record is read again and merged as parse() merges it,
+    and the replace carries the record's ETag: when another write lands in between,
+    the API answers 412 and the read and merge are repeated.
+    """
+    owned = [tuple(path) for path in packet.owned_metadata_paths]
+    for _ in range(METADATA_REPLACE_ATTEMPTS):
+        current = get_client().datasets.get_scientific_metadata(packet.unique_id)
+        document = merge_with_record(copy.deepcopy(packet.scientific_metadata),
+                                     current.get('scientific_metadata') or {}, owned)
+        try:
+            return get_client().datasets.replace_scientific_metadata(
+                packet.unique_id, document, etag=current.get('etag'))
+        except requests.exceptions.HTTPError as err:
+            if err.response is None or err.response.status_code != 412:
+                raise
+            logger.info(f"metadata of {packet.unique_id} changed while writing it; merging again")
+    raise RuntimeError(f"metadata of {packet.unique_id} kept changing; "
+                       f"gave up after {METADATA_REPLACE_ATTEMPTS} attempts")
 
 
 PATCHABLE_DATASET_FIELDS = ('dataset_name', 'measurement', 'data_format', 'data_type',
@@ -355,9 +384,12 @@ def push_packet(packet, include_file=False, skip_child_ingestion=False):
 
     # scientific metadata
     logger.info(f"Updating scientific metadata: {sorted(packet.scientific_metadata)}")
-    res = get_client().datasets.update_scientific_metadata(packet.unique_id,
-                                                           packet.scientific_metadata,
-                                                           overwrite = False)
+    if packet.owned_metadata_paths:
+        replace_scientific_metadata(packet)
+    else:
+        get_client().datasets.update_scientific_metadata(packet.unique_id,
+                                                         packet.scientific_metadata,
+                                                         overwrite = False)
 
     logger.info("Scientific metadata update complete")
 

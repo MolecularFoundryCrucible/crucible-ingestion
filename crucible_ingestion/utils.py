@@ -1,5 +1,6 @@
 
 import base64
+import copy
 import logging
 import math
 import json
@@ -108,6 +109,21 @@ def prefer_parsed(parsed, existing):
         return merged
     if _is_empty(parsed) and not _is_empty(existing):
         return existing
+    return parsed
+
+
+def merge_with_record(parsed, existing, owned_paths):
+    """The parsed metadata with the dataset record's merged in, editing parsed in place.
+
+    Outside owned paths the record wins (deep_merge_skip_empty), so what a person entered
+    is kept. Each owned path takes the parse (prefer_parsed), so keys only the record has
+    there are dropped and the record fills only the values the parse left empty.
+    """
+    owned = [(path, copy.deepcopy(get_path(parsed, path))) for path in owned_paths]
+    deep_merge_skip_empty(parsed, existing)
+    for path, value in owned:
+        if value is not None:
+            set_path(parsed, path, prefer_parsed(value, get_path(existing, path)))
     return parsed
 
 

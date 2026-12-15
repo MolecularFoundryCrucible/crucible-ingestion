@@ -15,7 +15,7 @@ dependencies = [
     "jws2txt==1.0.2",
     "matplotlib>=3.10.8",
     "mfid>=1.0.0",
-    "nano-crucible>=4.0.1,<5",
+    "nano-crucible>=4.1.0,<5",
     "ncempy>=1.15",
     "numpy",
     "orjson>=3.9",
