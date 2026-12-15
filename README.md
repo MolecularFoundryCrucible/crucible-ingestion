@@ -140,5 +140,6 @@ the destination. Removing a file from the bucket has to be done explicitly.
 
 ## Running in the cloud
 
-The RabbitMQ consumer that runs this package in GCP lives in a separate repo,
-`ingestion-cloud-consumer`.
+The RabbitMQ worker that runs this package in GCP lives in a separate repo,
+[`crucible-worker`](https://github.com/MolecularFoundryCrucible/crucible-worker); its image is
+`ghcr.io/molecularfoundrycrucible/crucible-worker-ingestion`.

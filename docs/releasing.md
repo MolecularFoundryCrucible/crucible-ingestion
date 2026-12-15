@@ -36,7 +36,7 @@ Run the workflow by hand from the Actions tab (Release to PyPI -> Run workflow) 
 
 ## Cutting a release
 
-1. Decide the version `X.Y.Z` (semver, independent of the `ingestion-cloud-consumer` harness version).
+1. Decide the version `X.Y.Z` (semver, independent of the `crucible-worker` version).
 2. Set `version = "X.Y.Z"` in `pyproject.toml`, on a branch, and merge it the normal way.
 3. From the merged commit on `main`, create and push the tag:
 
@@ -53,4 +53,4 @@ A tag whose version does not match `pyproject.toml` fails at the build job befor
 
 ## Note on the harness and ghcr
 
-This file covers the library only. The `ingestion-cloud-consumer` harness publishes a container image and an OCI Helm chart to GitHub Container Registry (ghcr), which uses the run's `GITHUB_TOKEN` with `packages: write`, a different mechanism from PyPI trusted publishing. That setup lives in that repository, in a later phase of the deployment-integration plan.
+This file covers the library only. The `crucible-worker` repository (formerly `ingestion-cloud-consumer`) publishes the ingestion worker image, `ghcr.io/molecularfoundrycrucible/crucible-worker-ingestion`, and an OCI Helm chart to GitHub Container Registry (ghcr), which uses the run's `GITHUB_TOKEN` with `packages: write`, a different mechanism from PyPI trusted publishing. That setup lives in that repository, in a later phase of the deployment-integration plan.
