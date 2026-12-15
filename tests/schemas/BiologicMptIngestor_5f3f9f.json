@@ -18,9 +18,11 @@
           "type": "string"
         },
         "dataset_name": {
-          "const": "EC \u2014 GC_EC_example",
+          "const": "GC_EC_example",
           "type": "string"
         },
+        "instrument_id": {},
+        "instrument_mfid": {},
         "instrument_name": {},
         "measurement": {
           "const": "Chronoamperometry / Chronocoulometry",
@@ -46,6 +48,8 @@
         "data_format",
         "data_type",
         "dataset_name",
+        "instrument_id",
+        "instrument_mfid",
         "instrument_name",
         "measurement",
         "owner_orcid",
@@ -56,6 +60,15 @@
         "unique_id"
       ],
       "type": "object"
+    },
+    "extra_files": {
+      "maxItems": 0,
+      "minItems": 0,
+      "type": "array"
+    },
+    "file_to_upload": {
+      "const": "tests/data/GC_EC_example.mpt",
+      "type": "string"
     },
     "ingestion_class": {
       "const": "BiologicMptIngestor",
@@ -81,6 +94,11 @@
       "minItems": 2,
       "type": "array"
     },
+    "owned_metadata_paths": {
+      "maxItems": 0,
+      "minItems": 0,
+      "type": "array"
+    },
     "samples": {
       "maxItems": 0,
       "minItems": 0,
@@ -97,12 +115,10 @@
           "const": "06/05/2026 18:23:09.970",
           "type": "string"
         },
-        "cell_temperature_C": {},
         "channel": {
           "const": "2 (SN 0520)",
           "type": "string"
         },
-        "comments": {},
         "device": {
           "const": "SP-300 (SN 0154)",
           "type": "string"
@@ -115,13 +131,10 @@
           "const": "standard",
           "type": "string"
         },
-        "electrode_material": {},
         "electrode_surface_area_cm2": {
           "const": 4.0,
           "type": "number"
         },
-        "electrolyte": {},
-        "electrolyte_pH": {},
         "ewe_control_range": {
           "const": "min = -5.00 V, max = 5.00 V",
           "type": "string"
@@ -130,8 +143,6 @@
           "const": "128.3.17.202",
           "type": "string"
         },
-        "initial_state": {},
-        "ir_compensation_ohm": {},
         "point_count": {
           "const": 2337,
           "type": "number"
@@ -140,8 +151,6 @@
           "const": "Ewe",
           "type": "string"
         },
-        "reference_electrode": {},
-        "reference_electrode_potential_V_vs_SHE": {},
         "sampling_interval_s": {
           "const": 0.9999999747378752,
           "type": "number"
@@ -303,24 +312,15 @@
       "required": [
         "acquisition_started_on",
         "acquisition_started_on_raw",
-        "cell_temperature_C",
         "channel",
-        "comments",
         "device",
         "duration_s",
         "electrode_connection",
-        "electrode_material",
         "electrode_surface_area_cm2",
-        "electrolyte",
-        "electrolyte_pH",
         "ewe_control_range",
         "host",
-        "initial_state",
-        "ir_compensation_ohm",
         "point_count",
         "potential_control",
-        "reference_electrode",
-        "reference_electrode_potential_V_vs_SHE",
         "sampling_interval_s",
         "saved_directory",
         "saved_file",
@@ -332,15 +332,19 @@
       "type": "object"
     },
     "thumbnails": {
-      "maxItems": 1,
-      "minItems": 1,
+      "maxItems": 2,
+      "minItems": 2,
       "prefixItems": [
         {
           "additionalProperties": true,
           "properties": {
             "caption": {
-              "const": "Current and potential vs time",
+              "const": "GC_EC_example: current vs time",
               "type": "string"
+            },
+            "replace": {
+              "const": true,
+              "type": "boolean"
             },
             "thumbnail": {
               "type": "string"
@@ -348,6 +352,29 @@
           },
           "required": [
             "caption",
+            "replace",
+            "thumbnail"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": true,
+          "properties": {
+            "caption": {
+              "const": "GC_EC_example: potential vs time",
+              "type": "string"
+            },
+            "replace": {
+              "const": true,
+              "type": "boolean"
+            },
+            "thumbnail": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "caption",
+            "replace",
             "thumbnail"
           ],
           "type": "object"
@@ -363,8 +390,11 @@
   "required": [
     "children",
     "dataset_fields",
+    "extra_files",
+    "file_to_upload",
     "ingestion_class",
     "keywords",
+    "owned_metadata_paths",
     "samples",
     "scientific_metadata",
     "thumbnails",
