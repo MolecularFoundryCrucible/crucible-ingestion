@@ -1,6 +1,6 @@
 import io
 import logging
-from datetime import datetime as dt
+from datetime import datetime as dt, timezone
 from pathlib import Path
 from typing import ClassVar
 
@@ -69,7 +69,7 @@ class BerkeleyEmdIngestor(CrucibleDatasetIngestor):
                     if acq_times.size > 0:
                         ts = float(acq_times.flat[0])
                         if ts > 0:
-                            self.timestamp = dt.fromtimestamp(ts).isoformat()
+                            self.timestamp = dt.fromtimestamp(ts, tz=timezone.utc).isoformat()
                             logger.info(f"{self.timestamp=}")
                             return
         except Exception as e:

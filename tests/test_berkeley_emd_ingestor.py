@@ -1,6 +1,6 @@
 """Offline unit tests for BerkeleyEmdIngestor."""
 
-from datetime import datetime as dt
+from datetime import datetime as dt, timezone
 
 import h5py
 import numpy as np
@@ -96,7 +96,7 @@ def test_acquisition_times_scalar_sets_timestamp(tmp_path):
     ig = BerkeleyEmdIngestor(file_to_upload=str(emd_path), unique_id="test-id")
     ig.setup_data()
 
-    assert ig.timestamp == dt.fromtimestamp(acq_ts).isoformat()
+    assert ig.timestamp == dt.fromtimestamp(acq_ts, tz=timezone.utc).isoformat()
 
 
 def test_acquisition_times_array_uses_first_timestamp(tmp_path):
@@ -112,7 +112,7 @@ def test_acquisition_times_array_uses_first_timestamp(tmp_path):
     ig = BerkeleyEmdIngestor(file_to_upload=str(emd_path), unique_id="test-id")
     ig.setup_data()
 
-    assert ig.timestamp == dt.fromtimestamp(float(acq_times[0])).isoformat()
+    assert ig.timestamp == dt.fromtimestamp(float(acq_times[0]), tz=timezone.utc).isoformat()
 
 
 def test_case_insensitive_extension_and_match_name(tmp_path):
