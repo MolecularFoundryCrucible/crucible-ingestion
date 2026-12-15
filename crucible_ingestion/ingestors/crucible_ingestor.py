@@ -1,4 +1,3 @@
-import copy
 import os
 import shutil
 from PIL import Image
@@ -10,12 +9,7 @@ from pathlib import Path
 from typing import ClassVar, Optional
 from crucible.models import Dataset
 
-from ..utils import (build_b64_thumbnail,
-                     EnhancedJSONEncoder,
-                     deep_merge_skip_empty,
-                     get_path,
-                     prefer_parsed,
-                     set_path)
+from ..utils import build_b64_thumbnail, EnhancedJSONEncoder, merge_with_record
 
 from ..client import get_client
 
@@ -237,7 +231,11 @@ class CrucibleDatasetIngestor(Dataset):
         what a person entered at creation is kept. For an owned path the fresh parse
         wins instead (empty parsed values still keep the record's), so re-ingesting a
         replaced or grown file updates what the previous ingestion of it wrote.
-        Default: none.
+
+        Declaring any path makes push_packet replace the whole metadata document
+        rather than merge into it, since a merge cannot remove keys. Keys a person
+        added inside an owned path are therefore removed on re-ingestion; keep
+        hand-entered fields outside them. Default: none.
         """
         return []
 
@@ -261,15 +259,8 @@ class CrucibleDatasetIngestor(Dataset):
                     else:
                         # should be an empty dictionary; but just in case
                         existing_metadata = dataset_obj[attr]
-                    # what this ingestor owns comes from the fresh parse, not the record
-                    # copied, because the merge below edits nested dicts in place
-                    owned = [(path, copy.deepcopy(get_path(self.scientific_metadata, path)))
-                             for path in self.owned_metadata_paths()]
-                    deep_merge_skip_empty(self.scientific_metadata, existing_metadata)
-                    for path, parsed in owned:
-                        if parsed is not None:
-                            set_path(self.scientific_metadata, path,
-                                     prefer_parsed(parsed, get_path(existing_metadata, path)))
+                    merge_with_record(self.scientific_metadata, existing_metadata,
+                                      self.owned_metadata_paths())
                     continue
 
                 if attr == "timestamp" and self.timestamp:

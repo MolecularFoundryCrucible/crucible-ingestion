@@ -581,7 +581,7 @@ requires-dist = [
     { name = "jws2txt", specifier = "==1.0.2" },
     { name = "matplotlib", specifier = ">=3.10.8" },
     { name = "mfid", specifier = ">=1.0.0" },
-    { name = "nano-crucible", specifier = ">=4.0.1,<5" },
+    { name = "nano-crucible", specifier = ">=4.1.0,<5" },
     { name = "ncempy", specifier = ">=1.15" },
     { name = "numpy" },
     { name = "orjson", specifier = ">=3.9" },
@@ -1356,14 +1356,11 @@ wheels = [
 
 [[package]]
 name = "mfid"
-version = "1.0.0"
+version = "2.0.0"
 source = { registry = "https://pypi.org/simple" }
-dependencies = [
-    { name = "uuid7" },
-]
-sdist = { url = "https://files.pythonhosted.org/packages/a4/0f/dda9472ceec2e609f6113d42863dbc8ec338b68c6b17aefe1110b3407195/mfid-1.0.0.tar.gz", hash = "sha256:14d90fb9ef52e3f75ce8c01456c3faecec27fa767eeb54856abd24d4385a44b9", size = 6465, upload-time = "2025-02-05T19:23:19.573Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/c3/a9/5c6609b14ac56942caa5098a2d9723190f04361d963fc89207751e916ad5/mfid-2.0.0.tar.gz", hash = "sha256:58ae7022839676d70dfa1ed9c4fa10e9d452d971d8b47dde6c7dae85bc1fae61", size = 10902, upload-time = "2026-11-13T18:39:51.866Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/0e/de/c7d812d4000e312105b8e2151749ae17d50237f00dea6e2b8a566132ccf9/mfid-1.0.0-py3-none-any.whl", hash = "sha256:498cd04079440a62029385b1628138e1dbdcde7d9270d0b3f7d17c59894b8dac", size = 6829, upload-time = "2025-02-05T19:23:17.575Z" },
+    { url = "https://files.pythonhosted.org/packages/62/20/3b1893b4e4158a74053ad9eedc378830bd5a8c55f2b1ffa9aa80dfee3a63/mfid-2.0.0-py3-none-any.whl", hash = "sha256:a4714b1531af9c4dff67ac4caeb9617f42997f2fe5068367b25302ea44442b40", size = 11485, upload-time = "2026-11-13T18:39:50.582Z" },
 ]
 
 [[package]]
@@ -1386,7 +1383,7 @@ wheels = [
 
 [[package]]
 name = "nano-crucible"
-version = "4.0.1"
+version = "4.1.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "argcomplete" },
@@ -1402,9 +1399,9 @@ dependencies = [
     { name = "pyyaml" },
     { name = "requests" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/03/39/48e997956fb666a9aedbbb5d0a3ffa57e236913d2f100c8ec926c2e78314/nano_crucible-4.0.1.tar.gz", hash = "sha256:76ffcc20bdbf0dcfd0ebf2aa5fd1e8e631b16b7540d169fa360d19be4f722b8d", size = 392837, upload-time = "2026-11-18T03:05:21.728Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/e0/e7/bf63ba072e70fc584d7cf37f41b9993bb9bd93c9830b394afd4a8abfe28c/nano_crucible-4.1.0.tar.gz", hash = "sha256:dcbe4c4f141d5794263b25e516f6516851f9140a259e6f989e942f39adc12b0d", size = 403298, upload-time = "2026-12-15T20:46:29.047Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/58/82/46a6772da7acb458407e9f91315aec855c8c10e3875383d57bcbdec22b33/nano_crucible-4.0.1-py3-none-any.whl", hash = "sha256:9fea48d41cd1767704cf1d7a3469f56a16b7e8b1738a85cb97825cac8b08244b", size = 476634, upload-time = "2026-11-18T03:05:19.869Z" },
+    { url = "https://files.pythonhosted.org/packages/8e/a0/5663c13090ade50bc7e49f8f647ac19db4d5342776670fdb893c8125041c/nano_crucible-4.1.0-py3-none-any.whl", hash = "sha256:97f747446245c7f7adb2ab285588eedfc6c7e750d46e442c667a062f5adb966a", size = 488757, upload-time = "2026-12-15T20:46:27.301Z" },
 ]
 
 [[package]]
@@ -2745,15 +2742,6 @@ source = { registry = "https://pypi.org/simple" }
 sdist = { url = "https://files.pythonhosted.org/packages/53/0c/06f8b233b8fd13b9e5ee11424ef85419ba0d8ba0b3138bf360be2ff56953/urllib3-2.7.0.tar.gz", hash = "sha256:231e0ec3b63ceb14667c67be60f2f2c40a518cb38b03af60abc813da26505f4c", size = 433602, upload-time = "2026-05-07T16:13:18.596Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/7f/3e/5db95bcf282c52709639744ca2a8b149baccf648e39c8cc87553df9eae0c/urllib3-2.7.0-py3-none-any.whl", hash = "sha256:9fb4c81ebbb1ce9531cce37674bbc6f1360472bc18ca9a553ede278ef7276897", size = 131087, upload-time = "2026-05-07T16:13:17.151Z" },
-]
-
-[[package]]
-name = "uuid7"
-version = "0.1.0"
-source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/5c/19/7472bd526591e2192926247109dbf78692e709d3e56775792fec877a7720/uuid7-0.1.0.tar.gz", hash = "sha256:8c57aa32ee7456d3cc68c95c4530bc571646defac01895cfc73545449894a63c", size = 14052, upload-time = "2021-12-29T01:38:21.897Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/b5/77/8852f89a91453956582a85024d80ad96f30a41fed4c2b3dce0c9f12ecc7e/uuid7-0.1.0-py2.py3-none-any.whl", hash = "sha256:5e259bb63c8cb4aded5927ff41b444a80d0c7124e8a0ced7cf44efa1f5cccf61", size = 7477, upload-time = "2021-12-29T01:38:20.418Z" },
 ]
 
 [[package]]
