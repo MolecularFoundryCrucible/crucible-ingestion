@@ -1,5 +1,7 @@
 import os
 import shutil
+import tempfile
+import requests
 from PIL import Image
 from datetime import datetime as dt
 from mfid import mfid
@@ -8,6 +10,7 @@ import json
 from pathlib import Path
 from typing import ClassVar, Optional
 from crucible.models import Dataset
+from crucible.utils.identifiers import is_mfid
 
 from ..utils import build_b64_thumbnail, EnhancedJSONEncoder, merge_with_record
 
@@ -81,6 +84,37 @@ class CrucibleDatasetIngestor(Dataset):
 
     def cleanup(self):
         cleanup_tmp_files()
+
+
+    def companion_path(self, name):
+        """Local path of a file that belongs with this one (a .ser's .emi), or None.
+
+        Looks beside file_to_upload first. The worker fetches only the requested file,
+        under an opaque name, so otherwise the companion is downloaded from this
+        dataset's files when one has that name.
+        """
+        beside = Path(self.file_to_upload).with_name(name)
+        if beside.is_file():
+            return str(beside)
+        if not is_mfid(str(self.unique_id or '')):
+            return None
+        try:
+            files = get_client().datasets.list_files(self.unique_id) or []
+        except requests.exceptions.RequestException as err:
+            logger.warning(f"Could not list the files of {self.unique_id}: {err}")
+            return None
+        record = next((f for f in files if Path(f.get('filename') or '').name == name), None)
+        if record is None:
+            logger.info(f"{name} is not in {self.unique_id}; parsing without it")
+            return None
+        try:
+            os.makedirs(TMP_DIR, exist_ok=True)
+            out_dir = tempfile.mkdtemp(dir=TMP_DIR, prefix="companion_")
+            return str(get_client().files.download(record.get('mfid') or record.get('unique_id'),
+                                                   output_dir=out_dir))
+        except (requests.exceptions.RequestException, RuntimeError, OSError) as err:
+            logger.warning(f"Could not download {name} from {self.unique_id}: {err}")
+            return None
 
 
     def get_scientific_metadata(self):

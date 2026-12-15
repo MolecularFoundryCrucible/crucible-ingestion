@@ -63,7 +63,9 @@ class AttolightCLIngestor(CrucibleDatasetIngestor):
         """Natively ingest the .txt file included in the same upload as the .xml to use as parent dataset metadata"""
         if self.child_txt == "":
             raise ValueError("missing .txt file")
-        txt_file = Path(self.file_to_upload).with_name(self.child_txt)
+        txt_file = self.companion_path(self.child_txt)
+        if txt_file is None:
+            raise ValueError(f"missing {self.child_txt}")
 
         metadata = {}
         curr_category = "Uncategorized"
@@ -116,7 +118,10 @@ class AttolightCLIngestor(CrucibleDatasetIngestor):
         from ..data_ingestion import parse # Fixes circular import errors
 
         for file in self.child_sur:
-            sur_path = str(Path(self.file_to_upload).with_name(file))
+            sur_path = self.companion_path(file)
+            if sur_path is None:
+                logger.warning(f"{file} is not available; no child dataset for it")
+                continue
 
             child = Dataset(
                 unique_id=mfid()[0], # Manually generate mfid for pre-server parsing behavior
@@ -134,10 +139,13 @@ class AttolightCLIngestor(CrucibleDatasetIngestor):
             # )
 
             # Self-initiated parsing method
+            # cleanup=False: TMP_DIR still holds companions this ingestion downloaded
             child_packet = parse(
                 dataset_to_process=sur_path, 
                 dsid=child.unique_id, 
                 ingestion_class="SurIngestor",
+                file_name=file,
+                cleanup=False,
             )
 
             if child_packet == None:
