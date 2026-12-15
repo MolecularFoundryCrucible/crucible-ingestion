@@ -5,7 +5,8 @@ should claim it, and the key paths and types its packet has (from tests/schemas)
 suite that uploads the file to a live Crucible can check what ingestion wrote without
 depending on jsonschema. Paths are lists of keys; values are not included.
 
-dataset_fields lists only the fields push_packet() writes to the record. requires says
+dataset_fields lists only the fields push_packet() writes to the record. companions are
+files the ingestor reads alongside the file, to upload to the same dataset. requires says
 what Crucible must already hold for a file's ingestor to produce everything its schema
 has. The default tier keeps the smallest file of each ingestor that is under
 DEFAULT_MAX_BYTES and requires nothing. Files listed in the registry but absent from
@@ -16,6 +17,8 @@ tests/data are marked missing.
 
 import json
 import sys
+import xml.etree.ElementTree as ET
+from pathlib import PurePosixPath
 
 from make_schemas import DATA_DIR, REGISTRY, SCHEMA_DIR
 
@@ -50,6 +53,19 @@ def key_paths(schema, prefix=()):
     return out
 
 
+def companions(name, ingestor):
+    """Files the ingestor reads alongside this one; upload them to the same dataset."""
+    path = PurePosixPath(name)
+    if ingestor == "SerIngestor":
+        found = [path.stem[:-2] + ".emi"]
+    elif ingestor == "AttolightCLIngestor":
+        files = ET.parse(DATA_DIR / name).getroot().find("Files")
+        found = [child.text for child in files if child.text != path.name]
+    else:
+        return []
+    return [str(path.with_name(f)) for f in found if (DATA_DIR / path.with_name(f)).is_file()]
+
+
 def array_size(schema, key):
     node = schema["properties"].get(key, {})
     return node.get("minItems", 0)
@@ -69,6 +85,7 @@ def main():
             "missing": not path.is_file(),
             "ingestor": entry["ingestor"],
             "requires": REQUIRES.get(entry["ingestor"], []),
+            "companions": companions(entry["file"], entry["ingestor"]) if path.is_file() else [],
             "key_paths": {
                 "dataset_fields": [p for p in key_paths(schema["properties"]["dataset_fields"])
                                    if p[0][0] in PATCHABLE_DATASET_FIELDS],

@@ -28,9 +28,14 @@ class SerIngestor(CrucibleDatasetIngestor):
 
 
     def get_scientific_metadata(self):
-        """Extract scientific metadata from the ser file using ncempy."""
+        """Extract scientific metadata from the ser file and its .emi using ncempy."""
         with nio.ser.fileSER(self.file_to_upload) as ser:
-            self.scientific_metadata.update(ser.getMetadata())
+            metadata = ser.getMetadata()
+        # ncempy reads the .emi only from beside the .ser on disk: X_1.ser -> X.emi
+        emi = self.companion_path(Path(self.match_name).stem[:-2] + '.emi')
+        if emi:
+            metadata = {**nio.ser.read_emi(emi), **metadata}
+        self.scientific_metadata.update(metadata)
 
     
     def parse_measurement(self):
