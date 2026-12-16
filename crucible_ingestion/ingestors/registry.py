@@ -58,6 +58,8 @@ from .h5_ingestor import H5Ingestor
 from .autobot_spinrun_yaml_ingestor import SpinRunIngestor_10kLegacy
 from .inorganic_xrd_ingestor import InorganicXRDIngestor
 from .attolight_cl_ingestor import AttolightCLIngestor
+from .micronote_ingestor import MicroNoteIngestor
+from .text_ingestor import TextIngestor
 
 
 logger = logging.getLogger(__name__)
@@ -123,7 +125,11 @@ ingestor_list = [AFMIngestor,
                 NirvanaMultiPosLineScanIngestor_10kLegacy,
                 ScopeFoundryH5Ingestor,
                 H5Ingestor,
-                AttolightCLIngestor,] 
+                AttolightCLIngestor,
+                MicroNoteIngestor,
+                # last: generic plain-text catch-all, so any content-specific
+                # .txt/.log ingestor above gets first refusal
+                TextIngestor,]
 
 SELECTABLE = {cls.__name__: cls for cls in ingestor_list} 
 
